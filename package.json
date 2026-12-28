@@ -1,0 +1,12 @@
+{
+  "name": "ruxi-theater",
+  "version": "1.0.0",
+  "description": "《入戏》纸质手账风 AI 角色扮演剧场 & 双人互动游戏盒（支持 BYOK 直连、装帧美化室、语音条与通用蓝牙玩具协议）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check byok-engine.js"
+  },
+  "keywords": ["roleplay", "ai-theater", "byok", "interactive-fiction", "buttplug", "couples-game"],
+  "license": "PolyForm-Noncommercial-1.0.0"
+}

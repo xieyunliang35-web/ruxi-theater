@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>入戏 · 双人互动游戏盒</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/hwmct@3.0.0/dist/%E6%B1%87%E6%96%87%E6%98%8E%E6%9C%9D%E4%BD%93/result.css" media="print" onload="this.media='all'">
+<style>
+:root {
+  --wine: #8c1d35;
+  --wine-soft: rgba(140, 29, 53, 0.10);
+  --iris: #6c4482;
+  --ink: #2c1f25;
+  --muted: #765e67;
+  --paper: #faf6f0;
+  --card: rgba(255, 253, 250, 0.84);
+  --font: "Huiwen-mincho", "LXGW WenKai", "Songti SC", serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; min-height: 100%;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--paper) url('../assets/paper-1.jpg') center/cover fixed;
+  overflow-x: hidden;
+}
+body.bg-warm { background-image: url('../assets/paper-3.jpg'); }
+body.bg-pink { background-image: url('../assets/paper-4.jpg'); }
+body.bg-night {
+  background: radial-gradient(circle at 25% 15%, #261b2c 0%, #140f19 65%, #0c0910 100%);
+  color: #efe7e2;
+  --ink: #efe7e2;
+  --muted: #b69ea9;
+  --card: rgba(34, 24, 38, 0.82);
+}
+
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px;
+  background: rgba(250, 246, 240, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 0.5px solid rgba(140, 29, 53, 0.14);
+}
+body.bg-night .topbar { background: rgba(20, 14, 24, 0.82); border-bottom-color: rgba(255,255,255,0.08); }
+.top-btn {
+  border: 0.5px solid rgba(140, 29, 53, 0.25);
+  background: rgba(255,255,255,0.65);
+  color: var(--wine);
+  font-family: var(--font);
+  font-size: 12.5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  text-decoration: none;
+  cursor: pointer;
+}
+body.bg-night .top-btn { background: rgba(255,255,255,0.08); color: #e8b7c2; border-color: rgba(232,183,194,0.28); }
+.top-title { font-size: 15px; font-weight: 600; letter-spacing: 0.06em; }
+
+.wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
+
+.hero {
+  text-align: center;
+  padding: 14px 12px 10px;
+}
+.hero-sub { font-size: 11px; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+.hero h1 { margin: 0; font-size: 22px; letter-spacing: 0.08em; font-weight: 600; }
+.hero p { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+
+.nav-pills {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
+  margin: 12px 0 14px;
+}
+.nav-pill {
+  padding: 9px 4px;
+  border-radius: 12px;
+  border: 0.5px solid rgba(140, 29, 53, 0.2);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.nav-pill.active {
+  background: linear-gradient(135deg, #8c1d35, #a9324e);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(140, 29, 53, 0.26);
+}
+
+.panel {
+  display: none;
+  background: var(--card);
+  border-radius: 18px;
+  padding: 16px 14px 18px;
+  border: 0.5px solid rgba(140, 29, 53, 0.16);
+  box-shadow: 0 8px 24px rgba(45, 24, 32, 0.07);
+}
+.panel.active { display: block; }
+
+.sec-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  border: 0.5px solid rgba(140, 29, 53, 0.25);
+  background: rgba(255,255,255,0.62);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 12px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+body.bg-night .chip { background: rgba(255,255,255,0.08); }
+.chip.active { background: var(--wine); color: #fff; border-color: transparent; }
+
+.primary-btn {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #8c1d35, #b0304f);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  box-shadow: 0 5px 15px rgba(140, 29, 53, 0.26);
+  cursor: pointer;
+}
+.primary-btn:active { transform: scale(0.98); }
+
+/* 1. 大转盘 */
+.wheel-stage {
+  position: relative;
+  width: 286px; height: 286px;
+  margin: 12px auto 14px;
+}
+.wheel-pointer {
+  position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0; z-index: 10;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 22px solid #8c1d35;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,0.25));
+}
+#wheelSvg {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 8px 24px rgba(56, 22, 34, 0.18), 0 0 0 4px rgba(140, 29, 53, 0.22);
+  transition: transform 4.2s cubic-bezier(0.16, 0.88, 0.18, 1);
+}
+.result-box {
+  margin-top: 12px;
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(140, 29, 53, 0.09), rgba(108, 68, 130, 0.06));
+  border: 0.5px solid rgba(140, 29, 53, 0.22);
+  text-align: center;
+  min-height: 58px;
+}
+.result-box strong { display: block; font-size: 15px; color: var(--wine); margin-bottom: 4px; }
+body.bg-night .result-box strong { color: #f0b0be; }
+.result-box span { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+/* 2. 双人飞行棋 */
+.board-status {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 10px; border-radius: 11px;
+  background: rgba(140, 29, 53, 0.07);
+  margin-bottom: 10px; font-size: 12.5px;
+}
+.board-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin-bottom: 12px;
+}
+.bcell {
+  position: relative;
+  min-height: 62px;
+  padding: 6px 5px 5px;
+  border-radius: 10px;
+  border: 0.5px solid rgba(140, 29, 53, 0.18);
+  background: rgba(255,255,255,0.68);
+  font-size: 10.5px;
+  line-height: 1.35;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+body.bg-night .bcell { background: rgba(255,255,255,0.06); }
+.bcell.sp { background: rgba(140, 29, 53, 0.11); border-color: rgba(140, 29, 53, 0.35); }
+.bcell.end { background: linear-gradient(135deg, rgba(140,29,53,0.22), rgba(108,68,130,0.2)); }
+.bcell-num { font-size: 9.5px; color: var(--muted); }
+.bcell-tokens { display: flex; gap: 3px; position: absolute; top: 4px; right: 4px; }
+.btoken {
+  width: 20px; height: 20px; border-radius: 50%; object-fit: cover;
+  border: 1.5px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.28);
+}
+
+/* 3. 互动双骰子 */
+.dice-stage {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin: 14px 0;
+}
+.die-card {
+  padding: 20px 10px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(248,238,242,0.85));
+  border: 1px solid rgba(140, 29, 53, 0.24);
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(56, 22, 34, 0.08);
+  transition: transform 0.35s ease;
+}
+body.bg-night .die-card { background: rgba(45, 32, 50, 0.9); }
+.die-card.rolling { animation: dieShake 0.45s ease infinite; }
+@keyframes dieShake {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-7deg) scale(1.04); }
+  50% { transform: rotate(7deg) scale(0.97); }
+  75% { transform: rotate(-4deg) scale(1.03); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+.die-lbl { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 8px; }
+.die-val { font-size: 18px; font-weight: 600; color: var(--wine); min-height: 28px; }
+body.bg-night .die-val { color: #f2b4c2; }
+
+/* 4. 翻牌小赌约 */
+.tarot-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
+  margin: 10px 0 12px;
+}
+.tarot-card {
+  aspect-ratio: 3 / 4.2;
+  border-radius: 12px;
+  border: 1px solid rgba(140, 29, 53, 0.32);
+  background: linear-gradient(145deg, #6e1a2e, #4a1426);
+  color: #f3dcc4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 8px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.35s ease, background 0.35s ease;
+  box-shadow: 0 5px 14px rgba(45, 16, 26, 0.2);
+}
+.tarot-card.flipped {
+  background: linear-gradient(145deg, #fffaf6, #f7ecee);
+  color: #3a232b;
+  transform: rotateY(360deg);
+}
+.tarot-card .t-orn { font-size: 18px; opacity: 0.85; margin-bottom: 4px; }
+.tarot-card .t-txt { font-size: 11px; line-height: 1.45; }
+
+.input-row { display: flex; gap: 6px; margin-top: 10px; }
+.input-row input {
+  flex: 1 1 auto; min-width: 0; width: 0;
+  padding: 8px 10px; border-radius: 10px;
+  border: 0.5px solid rgba(140, 29, 53, 0.28);
+  background: rgba(255,255,255,0.82);
+  font-family: var(--font); font-size: 12.5px; color: #2c1f25;
+}
+.input-row button {
+  flex: 0 0 auto; padding: 8px 12px; border-radius: 10px; border: none;
+  background: var(--wine); color: #fff; font-family: var(--font); font-size: 12px;
+}
+
+.vow-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.vow-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 10px;
+  background: rgba(255,255,255,0.62); border: 0.5px solid rgba(140,29,53,0.16);
+  font-size: 12px;
+}
+body.bg-night .vow-item { background: rgba(255,255,255,0.07); }
+
+/* 蓝牙抽屉 */
+.mask {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(24, 12, 18, 0.55);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.mask.open { display: flex; }
+.sheet {
+  width: 100%; max-width: 520px; max-height: 82vh; overflow-y: auto;
+  background: #faf6f2; color: #2c1f25;
+  border-radius: 20px 20px 0 0; padding: 16px 16px 26px;
+}
+.toast {
+  position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+  background: rgba(45, 22, 30, 0.88); color: #fff;
+  padding: 8px 16px; border-radius: 999px; font-size: 12.5px;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 2000;
+  max-width: 88vw; text-align: center;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="top-btn" href="./index.html?v=116">← 回入戏</a>
+  <span class="top-title">入戏 · 双人互动游戏盒</span>
+  <div style="display:flex;gap:6px;">
+    <button class="tbtn" id="btnGbNick" type="button" onclick="editGbNicks()">改昵称</button>
+    <button type="button" class="top-btn" onclick="cycleBg()">换纸</button>
+    <button type="button" class="top-btn" onclick="openBleModal()">蓝牙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="hero-sub">INTERACTIVE PLAYBOX · RUXI</div>
+    <h1>双人互动小游戏</h1>
+    <p>转盘、飞行棋、互动双骰与翻牌赌约，可自定义每一种玩法</p>
+  </div>
+
+  <nav class="nav-pills">
+    <button type="button" class="nav-pill active" data-tab="wheel" onclick="switchTab('wheel')">挑战转盘</button>
+    <button type="button" class="nav-pill" data-tab="board" onclick="switchTab('board')">双人飞行棋</button>
+    <button type="button" class="nav-pill" data-tab="dice" onclick="switchTab('dice')">互动双骰</button>
+    <button type="button" class="nav-pill" data-tab="tarot" onclick="switchTab('tarot')">翻牌赌约</button>
+  </nav>
+
+  <!-- 1. 自定义挑战转盘 -->
+  <section class="panel active" id="panel-wheel">
+    <div class="sec-row">
+      <div class="chip-row">
+        <button type="button" class="chip active" data-wp="soft" onclick="setWheelPack('soft')">轻松任务</button>
+        <button type="button" class="chip" data-wp="tease" onclick="setWheelPack('tease')">进阶挑战</button>
+        <button type="button" class="chip" data-wp="wild" onclick="setWheelPack('wild')">高强度挑战</button>
+      </div>
+    </div>
+    <div class="wheel-stage">
+      <div class="wheel-pointer"></div>
+      <svg id="wheelSvg" viewBox="0 0 300 300"></svg>
+    </div>
+    <button type="button" class="primary-btn" id="btnSpin" onclick="spinWheel()">转动挑战转盘</button>
+    <div class="result-box" id="wheelResult">
+      <strong>等待落针</strong>
+      <span>点上面按钮开始，转到哪格就完成哪项挑战</span>
+    </div>
+    <div class="input-row">
+      <input id="wheelCustomInput" placeholder="往当前转盘添加一条自定义挑战…" />
+      <button type="button" onclick="addWheelItem()">添加</button>
+    </div>
+  </section>
+
+  <!-- 2. 双人指令飞行棋 -->
+  <section class="panel" id="panel-board">
+    <div class="sec-row">
+      <div class="chip-row">
+        <button type="button" class="chip active" data-bp="sweet" onclick="setBoardPack('sweet')">甜蜜微醺版</button>
+        <button type="button" class="chip" data-bp="hot" onclick="setBoardPack('hot')">深夜进阶版</button>
+      </div>
+      <button type="button" class="chip" onclick="resetBoard()">重开一局</button>
+    </div>
+    <div class="board-status">
+      <span id="boardTurnText">当前回合：你先掷</span>
+      <span id="boardPosText">你 第1格 · 角色 第1格</span>
+    </div>
+    <div class="board-grid" id="boardGrid"></div>
+    <button type="button" class="primary-btn" onclick="rollBoardDie()">掷骰子前进</button>
+    <div class="result-box" id="boardResult">
+      <strong>起点 · 游戏开始</strong>
+      <span>双方棋子已经就位，点上面开始掷骰子</span>
+    </div>
+  </section>
+
+  <!-- 3. 互动双骰子 -->
+  <section class="panel" id="panel-dice">
+    <div class="sec-row">
+      <span style="font-size:12.5px;color:var(--muted);">一颗定目标，一颗定动作，再附一条时长签</span>
+    </div>
+    <div class="dice-stage">
+      <div class="die-card" id="diePartCard">
+        <div class="die-lbl">目标骰</div>
+        <div class="die-val" id="diePartVal">手腕</div>
+      </div>
+      <div class="die-card" id="dieActCard">
+        <div class="die-lbl">动作骰</div>
+        <div class="die-val" id="dieActVal">停留十秒</div>
+      </div>
+    </div>
+    <button type="button" class="primary-btn" onclick="rollActionDice()">摇一摇双骰</button>
+    <div class="result-box" id="diceResult">
+      <strong>准备开摇</strong>
+      <span>摇出什么，就按组合完成对应指令</span>
+    </div>
+    <div class="input-row">
+      <input id="dicePartAdd" placeholder="加一个目标…" />
+      <input id="diceActAdd" placeholder="加一个动作…" />
+      <button type="button" onclick="addDiceCustom()">存入</button>
+    </div>
+  </section>
+
+  <!-- 4. 翻牌小赌约 -->
+  <section class="panel" id="panel-tarot">
+    <div class="sec-row">
+      <span style="font-size:12.5px;color:var(--muted);">六张暗红牌背，凭直觉翻一张决定本局赌约</span>
+      <button type="button" class="chip" onclick="shuffleTarot()">重新洗牌</button>
+    </div>
+    <div class="tarot-grid" id="tarotGrid"></div>
+    <div class="result-box" id="tarotResult">
+      <strong>任选一张翻开</strong>
+      <span>翻出赌约后点「盖章立约」存进我们的记录本</span>
+    </div>
+    <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+      <button type="button" class="chip active" onclick="sealCurrentVow()">盖章立约存下来</button>
+    </div>
+    <div class="vow-list" id="vowList"></div>
+  </section>
+</main>
+
+<!-- 通用蓝牙玩具联动抽屉（与入戏共享配置） -->
+<div class="mask" id="maskBle" onclick="if(event.target===this)closeBleModal()">
+  <div class="sheet">
+    <div class="sec-row">
+      <strong style="font-size:15px;">通用蓝牙玩具联动</strong>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="chip active" style="background:#b81d38;" onclick="bleStop()">一键急停</button>
+        <button type="button" class="chip" onclick="closeBleModal()">收起</button>
+      </div>
+    </div>
+    <div style="font-size:12px;color:#7a6068;margin-bottom:10px;" id="bleStatusTxt">未连真机 · 剧情模拟中（与《入戏》共用同一条中继设置）</div>
+    <div class="input-row" style="margin-bottom:10px;">
+      <input id="bleWsInput" value="ws://127.0.0.1:12345" placeholder="Mac 蓝牙中继 / Intiface 地址…" />
+      <button type="button" onclick="bleToggleWs()">连中继</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="chip" onclick="blePulse(30,35,0,'低强度测试')">低强度测试</button>
+      <button type="button" class="chip" onclick="blePulse(68,72,15,'间歇测试')">间歇测试</button>
+      <button type="button" class="chip" onclick="blePulse(92,95,40,'高强度测试')">高强度测试</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const K_BG = 'ruxi_os_gb_bg_v1';
+const K_VOWS = 'ruxi_os_gb_vows_v1';
+const K_WHEEL_C = 'ruxi_os_gb_wheel_custom_v1';
+const K_DICE_C = 'ruxi_os_gb_dice_custom_v1';
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+const BGS = ['', 'bg-warm', 'bg-pink', 'bg-night'];
+let bgIdx = Number(localStorage.getItem(K_BG) || 0) % BGS.length;
+function applyBg() {
+  document.body.classList.remove('bg-warm','bg-pink','bg-night');
+  if (BGS[bgIdx]) document.body.classList.add(BGS[bgIdx]);
+}
+window.cycleBg = () => {
+  bgIdx = (bgIdx + 1) % BGS.length;
+  localStorage.setItem(K_BG, String(bgIdx));
+  applyBg();
+  toast('已切换纸纹背景');
+};
+applyBg();
+
+window.switchTab = (t) => {
+  document.querySelectorAll('.nav-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
+};
+
+// === 1. 惩罚大转盘 ===
+const WHEEL_PACKS = {
+  soft: [
+    '互相夸一句今天做得好的事', '交换一首最近循环的歌', '闭眼猜一个日常物件', '分享一张最喜欢的照片',
+    '给对方倒一杯水', '说出今天最想感谢的一件事', '一起做一分钟拉伸', '交换一个冷知识'
+  ],
+  tease: [
+    '用三个词形容对方', '让对方挑一首歌播放', '蒙眼猜手里是什么', '说一句没讲过的真心话',
+    '模仿对方常说的一句话', '一起回忆第一次见面', '让对方决定下一局规则', '交换一件小秘密'
+  ],
+  wild: [
+    '一分钟内完成即兴故事', '由赢家设置三条临时规则', '输家接受一次真心话挑战', '两分钟内不能说某个常用词',
+    '随机抽一张旧照片讲故事', '给未来的彼此写一句话', '换两个位置继续游戏', '下一轮主导权交给赢家'
+  ]
+};
+
+let wheelPack = 'soft';
+let wheelDeg = 0;
+let spinning = false;
+
+function getWheelItems() {
+  let custom = {};
+  try { custom = JSON.parse(localStorage.getItem(K_WHEEL_C) || '{}') || {}; } catch (_) {}
+  return [...WHEEL_PACKS[wheelPack], ...(custom[wheelPack] || [])];
+}
+
+function drawWheel() {
+  const svg = document.getElementById('wheelSvg');
+  const items = getWheelItems();
+  const n = items.length;
+  const cx = 150, cy = 150, r = 144;
+  const colors = ['#f7ece8', '#eedbe2', '#f5e6dc', '#e7dce9'];
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const a0 = (i * 2 * Math.PI) / n - Math.PI / 2;
+    const a1 = ((i + 1) * 2 * Math.PI) / n - Math.PI / 2;
+    const x1 = cx + r * Math.cos(a0), y1 = cy + r * Math.sin(a0);
+    const x2 = cx + r * Math.cos(a1), y2 = cy + r * Math.sin(a1);
+    const large = (a1 - a0) > Math.PI ? 1 : 0;
+    const d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
+    const mid = (a0 + a1) / 2;
+    const tx = cx + r * 0.62 * Math.cos(mid);
+    const ty = cy + r * 0.62 * Math.sin(mid);
+    const deg = (mid * 180) / Math.PI;
+    const label = items[i].slice(0, 7);
+    html += `<path d="${d}" fill="${colors[i % colors.length]}" stroke="rgba(140,29,53,0.22)" stroke-width="1"/>`;
+    html += `<text x="${tx}" y="${ty}" fill="#3c222c" font-size="10.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(${deg},${tx},${ty})">${label}</text>`;
+  }
+  html += `<circle cx="150" cy="150" r="24" fill="#8c1d35" stroke="#fff" stroke-width="2.5"/>`;
+  html += `<text x="150" y="151" fill="#fff" font-size="11" text-anchor="middle" dominant-baseline="middle">RUXI</text>`;
+  svg.innerHTML = html;
+}
+window.setWheelPack = (p) => {
+  wheelPack = p;
+  document.querySelectorAll('[data-wp]').forEach(b => b.classList.toggle('active', b.dataset.wp === p));
+  drawWheel();
+};
+window.spinWheel = () => {
+  if (spinning) return;
+  const items = getWheelItems();
+  const idx = Math.floor(Math.random() * items.length);
+  const seg = 360 / items.length;
+  const targetAngle = 360 - (idx * seg + seg / 2);
+  wheelDeg = wheelDeg - (wheelDeg % 360) + 1800 + targetAngle;
+  spinning = true;
+  document.getElementById('wheelSvg').style.transform = `rotate(${wheelDeg}deg)`;
+  setTimeout(() => {
+    spinning = false;
+    const hit = items[idx];
+    document.getElementById('wheelResult').innerHTML = `<strong>转中：${hit}</strong><span>抽中的人按约定完成这一格。</span>`;
+    if (hit.includes('玩具')) blePulse(65, 70, 15, hit);
+  }, 4300);
+};
+window.addWheelItem = () => {
+  const inp = document.getElementById('wheelCustomInput');
+  const val = (inp.value || '').trim();
+  if (!val) return toast('先写一条挑战再添加');
+  let custom = {};
+  try { custom = JSON.parse(localStorage.getItem(K_WHEEL_C) || '{}') || {}; } catch (_) {}
+  custom[wheelPack] = custom[wheelPack] || [];
+  custom[wheelPack].push(val);
+  localStorage.setItem(K_WHEEL_C, JSON.stringify(custom));
+  inp.value = '';
+  drawWheel();
+  toast('已加进转盘');
+};
+drawWheel();
+
+// === 2. 双人指令飞行棋 ===
+const BOARD_PACKS = {
+  sweet: [
+    '起点·开场', '夸对方一句', '分享今日好事', '前进1格',
+    '交换一首歌', '后退1格', '说个冷笑话', '一起拍张合照',
+    '猜拳加赛', '讲一个小秘密', '前进2格', '休息一回合',
+    '描述一次旅行', '交换一个愿望', '回答真心话', '指定背景音乐',
+    '学对方说话', '分享旧照片', '说一句谢谢', '退回15格',
+    '自由提问一次', '给对方取外号', '指定下一局主题', '终点·赢家定规则'
+  ],
+  hot: [
+    '起点·挑战', '限时回答', '连续夸三句', '蒙眼猜物',
+    '一分钟即兴表演', '交换手机壁纸故事', '真心话一题', '随机换座位',
+    '后退1格', '指定一首歌', '保持安静20秒', '前进2格',
+    '边缘问题挑战', '说出一个遗憾', '赢家追加一条规则', '模仿一段经典台词',
+    '画一张速写', '猜一个关键词', '分享最近的收藏', '停一回合',
+    '不许说某个字', '由对方定节奏', '最后一次加赛', '终点·赢家获得奖励'
+  ]
+};
+
+let boardPack = 'sweet';
+let bPos = { player: 0, character: 0 };
+let bTurn = 'player';
+
+function renderBoard() {
+  const grid = document.getElementById('boardGrid');
+  const cells = BOARD_PACKS[boardPack];
+  grid.innerHTML = cells.map((txt, i) => `
+    <div class="bcell ${i === cells.length - 1 ? 'end' : (i % 4 === 3 ? 'sp' : '')}">
+      <span class="bcell-num">${i + 1}</span>
+      <span>${txt}</span>
+      <div class="bcell-tokens">
+        ${bPos.player === i ? '<img class="btoken" src="../assets/ava-user.svg" alt="你">' : ''}
+        ${bPos.character === i ? '<img class="btoken" src="../assets/ava-char.svg" alt="角色">' : ''}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('boardTurnText').textContent = `当前回合：${bTurn === 'player' ? '你掷骰' : '对方掷骰'}`;
+  document.getElementById('boardPosText').textContent = `你 第${bPos.player + 1}格 · 角色 第${bPos.character + 1}格`;
+}
+window.setBoardPack = (p) => {
+  boardPack = p;
+  document.querySelectorAll('[data-bp]').forEach(b => b.classList.toggle('active', b.dataset.bp === p));
+  resetBoard();
+};
+window.resetBoard = () => {
+  bPos = { player: 0, character: 0 };
+  bTurn = 'player';
+  renderBoard();
+  document.getElementById('boardResult').innerHTML = '<strong>新开一局</strong><span>你先手，点上面掷骰子前进</span>';
+};
+window.rollBoardDie = () => {
+  const cells = BOARD_PACKS[boardPack];
+  const step = Math.floor(Math.random() * 6) + 1;
+  const who = bTurn;
+  const name = who === 'player' ? '你' : '角色';
+  bPos[who] = Math.min(cells.length - 1, bPos[who] + step);
+  const task = cells[bPos[who]];
+  if (task.includes('前进2格') || task.includes('进2格')) bPos[who] = Math.min(cells.length - 1, bPos[who] + 2);
+  if (task.includes('后退1格') || task.includes('退1格')) bPos[who] = Math.max(0, bPos[who] - 1);
+  const finalTask = cells[bPos[who]];
+  const won = bPos[who] === cells.length - 1;
+  document.getElementById('boardResult').innerHTML = won
+    ? `<strong>${name} 率先冲到终点！</strong><span>${finalTask}，输的人按这一格完成约定。</span>`
+    : `<strong>${name} 掷出 ${step} 点 → 第 ${bPos[who] + 1} 格：${finalTask}</strong><span>先把这一格的指令兑现了，下一轮换${who === 'player' ? '角色' : '你'}。</span>`;
+  bTurn = who === 'player' ? 'character' : 'player';
+  renderBoard();
+};
+renderBoard();
+
+// === 3. 互动双骰子 ===
+const DEFAULT_PARTS = ['手背', '肩膀', '发梢', '耳边', '手腕', '掌心', '额头', '脸颊'];
+const DEFAULT_ACTS = ['轻轻触碰', '停留十秒', '隔空比划', '闭眼猜测', '画圈示意', '说一句话', '轻拍一下', '描述感觉'];
+const DURATIONS = ['坚持 30 秒', '慢慢完成 1 分钟', '做完再交换角色', '蒙上眼睛完成十下', '全程保持安静'];
+
+function getDicePool() {
+  let c = { parts: [], acts: [] };
+  try { c = JSON.parse(localStorage.getItem(K_DICE_C) || '{}') || c; } catch (_) {}
+  return { parts: [...DEFAULT_PARTS, ...(c.parts || [])], acts: [...DEFAULT_ACTS, ...(c.acts || [])] };
+}
+window.rollSexDice = () => {
+  const c1 = document.getElementById('diePartCard');
+  const c2 = document.getElementById('dieActCard');
+  c1.classList.add('rolling'); c2.classList.add('rolling');
+  setTimeout(() => {
+    c1.classList.remove('rolling'); c2.classList.remove('rolling');
+    const pool = getDicePool();
+    const p = pool.parts[Math.floor(Math.random() * pool.parts.length)];
+    const a = pool.acts[Math.floor(Math.random() * pool.acts.length)];
+    const d = DURATIONS[Math.floor(Math.random() * DURATIONS.length)];
+    document.getElementById('diePartVal').textContent = p;
+    document.getElementById('dieActVal').textContent = a;
+    document.getElementById('diceResult').innerHTML = `<strong>指令：对「${p}」进行「${a}」</strong><span>附加要求：${d}。</span>`;
+  }, 680);
+};
+window.addDiceCustom = () => {
+  const p = (document.getElementById('dicePartAdd').value || '').trim();
+  const a = (document.getElementById('diceActAdd').value || '').trim();
+  if (!p && !a) return toast('先写一个部位或动作呀');
+  let c = { parts: [], acts: [] };
+  try { c = JSON.parse(localStorage.getItem(K_DICE_C) || '{}') || c; } catch (_) {}
+  c.parts = c.parts || []; c.acts = c.acts || [];
+  if (p) c.parts.push(p);
+  if (a) c.acts.push(a);
+  localStorage.setItem(K_DICE_C, JSON.stringify(c));
+  document.getElementById('dicePartAdd').value = '';
+  document.getElementById('diceActAdd').value = '';
+  toast('已塞进双骰词库');
+};
+
+// === 4. 翻牌小赌约 ===
+const TAROT_POOL = [
+  '今晚规则券：赢家可以为下一局增加一条规则',
+  '贴耳台词券：对方要认真念一段指定台词',
+  '真心话券：回答一个此前回避的问题',
+  '纪念照片券：一起拍一张只属于今晚的照片',
+  '遥控权券：下一局由赢家控制游戏节奏',
+  '穿搭选择券：明天的一件配饰由赢家决定',
+  '专心陪伴券：十分钟里把手机放到一边',
+  '加赛免责券：可以指定一次额外挑战'
+];
+
+let curTarotDeck = [];
+let curVowText = '';
+
+function renderVows() {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(K_VOWS) || '[]') || []; } catch (_) {}
+  const el = document.getElementById('vowList');
+  el.innerHTML = list.map((v, i) => `
+    <div class="vow-item">
+      <span>${v.text}</span>
+      <button type="button" class="chip" onclick="delVow(${i})">销账</button>
+    </div>
+  `).join('');
+}
+window.shuffleTarot = () => {
+  curTarotDeck = [...TAROT_POOL].sort(() => Math.random() - 0.5).slice(0, 6);
+  curVowText = '';
+  const grid = document.getElementById('tarotGrid');
+  grid.innerHTML = curTarotDeck.map((_, i) => `
+    <div class="tarot-card" id="tc-${i}" onclick="flipTarot(${i})">
+      <div class="t-orn">✦</div>
+      <div class="t-txt">RUXI<br>点此翻牌</div>
+    </div>
+  `).join('');
+  document.getElementById('tarotResult').innerHTML = '<strong>已重新洗牌</strong><span>凭直觉挑一张翻开吧</span>';
+};
+window.flipTarot = (i) => {
+  const card = document.getElementById('tc-' + i);
+  if (!card) return;
+  card.classList.add('flipped');
+  card.innerHTML = `<div class="t-txt">${curTarotDeck[i]}</div>`;
+  curVowText = curTarotDeck[i];
+  document.getElementById('tarotResult').innerHTML = `<strong>翻出赌约</strong><span>${curVowText}</span>`;
+};
+window.sealCurrentVow = () => {
+  if (!curVowText) return toast('先翻开一张牌再盖章呀');
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(K_VOWS) || '[]') || []; } catch (_) {}
+  list.unshift({ text: curVowText, at: Date.now() });
+  localStorage.setItem(K_VOWS, JSON.stringify(list.slice(0, 15)));
+  renderVows();
+  toast('已盖章存进我们的赌约本');
+};
+window.delVow = (i) => {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(K_VOWS) || '[]') || []; } catch (_) {}
+  list.splice(i, 1);
+  localStorage.setItem(K_VOWS, JSON.stringify(list));
+  renderVows();
+  toast('已销账');
+};
+shuffleTarot();
+renderVows();
+
+// === 通用蓝牙玩具中继联动（与入戏共享） ===
+let _ws = null;
+window.openBleModal = () => {
+  try {
+    const st = JSON.parse(localStorage.getItem('ruxi_toy_state_v116') || 'null');
+    if (st && st.wsUrl) document.getElementById('bleWsInput').value = st.wsUrl;
+  } catch (_) {}
+  document.getElementById('maskBle').classList.add('open');
+};
+window.closeBleModal = () => document.getElementById('maskBle').classList.remove('open');
+window.bleToggleWs = () => {
+  if (_ws) {
+    try { _ws.close(); } catch (_) {}
+    _ws = null;
+    document.getElementById('bleStatusTxt').textContent = '已断开 · 切回剧情模拟';
+    return toast('已断开蓝牙中继');
+  }
+  const url = (document.getElementById('bleWsInput').value || '').trim();
+  if (!url) return toast('先填中继地址');
+  try {
+    const ws = new WebSocket(url);
+    ws.onopen = () => { _ws = ws; document.getElementById('bleStatusTxt').textContent = '已连上蓝牙中继真机！'; toast('真机蓝牙中继已连上'); };
+    ws.onerror = () => { _ws = null; document.getElementById('bleStatusTxt').textContent = '中继未启动 · 保持剧情模拟'; toast('中继未启动，先剧情模拟玩'); };
+  } catch (_) { toast('地址格式不对'); }
+};
+window.blePulse = (v, s, p, label) => {
+  if (_ws && _ws.readyState === WebSocket.OPEN) {
+    try { _ws.send(JSON.stringify({ vibrate: v, suck: s, pulse: p, ts: Date.now() })); } catch (_) {}
+  }
+  toast(`已触发：${label}（震${v}% 吸${s}%）`);
+};
+window.bleStop = () => {
+  if (_ws && _ws.readyState === WebSocket.OPEN) {
+    try { _ws.send(JSON.stringify({ vibrate: 0, suck: 0, pulse: 0, ts: Date.now() })); } catch (_) {}
+  }
+  toast('已一键急停归零');
+};
+</script>
+
+<script>
+(function(){
+  const K_NICK = 'ruxi_os_gb_nicks_v1';
+  function getNicks(){ try { return JSON.parse(localStorage.getItem(K_NICK)||'{}')||{}; } catch(_){ return {}; } }
+  window.editGbNicks = function(){
+    const cur = getNicks();
+    const a = prompt('你的昵称（默认：我）', cur.me || '我');
+    if (a === null) return;
+    const b = prompt('伴侣/角色昵称（默认：TA）', cur.partner || 'TA');
+    if (b === null) return;
+    localStorage.setItem(K_NICK, JSON.stringify({ me: a.trim()||'我', partner: b.trim()||'TA' }));
+    if (typeof toast === 'function') toast('已保存双人昵称：' + (a.trim()||'我') + ' & ' + (b.trim()||'TA'));
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    const bar = document.querySelector('.top-actions, header .actions, .hdr-actions');
+    if (bar && !document.getElementById('btnGbNick')) {
+      const b = document.createElement('button');
+      b.id = 'btnGbNick';
+      b.className = bar.querySelector('button')?.className || '';
+      b.textContent = '改昵称';
+      b.onclick = window.editGbNicks;
+      bar.insertBefore(b, bar.firstChild);
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
